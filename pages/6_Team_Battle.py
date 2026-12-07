@@ -68,21 +68,9 @@ st.dataframe(team_standings_df, use_container_width=True, hide_index=True)
 # Team points progression
 st.markdown('<div class="srcs-section">Team Points Progression</div>', unsafe_allow_html=True)
 
-team_progression_df = season_results_df.pivot_table(
-    index="Round",
-    columns="Team",
-    values="Points",
-    aggfunc="sum",
-    fill_value=0
-).cumsum()
-
-round_sort = (
-    team_progression_df.index.to_series()
-    .str.extract(r"Round (\d+)")[0]
-    .astype(float)
-)
-team_progression_df = team_progression_df.assign(_RoundSort=round_sort.values)
-team_progression_df = team_progression_df.sort_values("_RoundSort").drop(columns="_RoundSort")
+# Use the shared helper: sort rounds numerically BEFORE accumulating points.
+from engine.team_metrics import calculate_team_progression
+team_progression_df = calculate_team_progression(season_results_df)
 
 st.line_chart(team_progression_df)
 

@@ -34,7 +34,8 @@ drivers = sorted(season_results_df["DriverName"].unique().tolist())
 selected_driver = st.selectbox("Select Driver", drivers)
 
 driver_results_df = season_results_df[season_results_df["DriverName"] == selected_driver].copy()
-driver_results_df = driver_results_df.sort_values("Round")
+driver_results_df["_RoundNumber"] = driver_results_df["Round"].str.extract(r"Round (\d+)")[0].astype(int)
+driver_results_df = driver_results_df.sort_values("_RoundNumber").drop(columns="_RoundNumber")
 
 if driver_results_df.empty:
     st.warning("No data available for this driver.")
