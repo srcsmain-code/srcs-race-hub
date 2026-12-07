@@ -43,20 +43,28 @@ def calculate_team_standings(season_results_df):
 
 
 def calculate_driver_progression(season_results_df):
-    return season_results_df.pivot_table(
+    progression_df = season_results_df.pivot_table(
         index="Round",
         columns="DriverName",
         values="Points",
         aggfunc="sum",
         fill_value=0
-    ).cumsum()
+    )
+    # Cumulative points must be calculated in race order, not string order.
+    round_numbers = progression_df.index.to_series().str.extract(r"Round (\d+)")[0].astype(int)
+    progression_df = progression_df.iloc[round_numbers.argsort().to_numpy()]
+    return progression_df.cumsum()
 
 
 def calculate_team_progression(season_results_df):
-    return season_results_df.pivot_table(
+    progression_df = season_results_df.pivot_table(
         index="Round",
         columns="Team",
         values="Points",
         aggfunc="sum",
         fill_value=0
-    ).cumsum()
+    )
+    # Cumulative points must be calculated in race order, not string order.
+    round_numbers = progression_df.index.to_series().str.extract(r"Round (\d+)")[0].astype(int)
+    progression_df = progression_df.iloc[round_numbers.argsort().to_numpy()]
+    return progression_df.cumsum()
