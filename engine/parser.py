@@ -1,4 +1,5 @@
 import json
+import re
 import pandas as pd
 from pathlib import Path
 from utils.formatting import ms_to_laptime
@@ -103,7 +104,12 @@ def load_race_file(file_path):
 
 def load_all_race_results(data_dir):
     data_dir = Path(data_dir)
-    race_files = sorted(data_dir.glob("*.json"))
+    # Sort rounds numerically: round10 must come after round9, not before round1.
+    def round_number(path):
+        match = re.search(r"(?:^|_)round(\d+)(?:_|$)", path.stem, re.IGNORECASE)
+        return (int(match.group(1)), path.name.lower()) if match else (float("inf"), path.name.lower())
+
+    race_files = sorted(data_dir.glob("*.json"), key=round_number)
 
     all_results = []
     round_summaries = []
